@@ -22,6 +22,8 @@ Requires Go 1.27 or later.
 | `concurrency/rillex` | `destel/rill` channel pipelines |
 | `concurrency/runex` | `oklog/run` actor groups |
 | `concurrency/syncex` | `sync`, `errgroup`, `singleflight` |
+| `dbex/bunex` | bun ORM on pure Go SQLite (`modernc.org/sqlite`): CRUD, relations, upsert, transactions |
+| `dbex/sqlcex` | sqlc + pgx tested against a real PostgreSQL from embedded-postgres (no Docker) |
 | `ds` | stack and queue implementations, including thread-safe versions |
 | `embed_fileex` | `embed` |
 | `env-flag-conf` | flag and config parsing: `flag`, `ff` |
