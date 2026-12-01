@@ -97,7 +97,7 @@ func TestJsonEncoder(t *testing.T) {
 
 func TestParseAsJsonNumber(t *testing.T) {
 	data := `{"foo": 123}`
-	m := map[string]interface{}{}
+	m := map[string]any{}
 
 	dec := json.NewDecoder(strings.NewReader(data))
 	dec.UseNumber()

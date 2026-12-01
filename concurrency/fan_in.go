@@ -1,4 +1,4 @@
-package goroutineex
+package concurrency
 
 import (
 	"sync"

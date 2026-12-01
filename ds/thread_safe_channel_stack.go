@@ -2,32 +2,35 @@ package ds
 
 type stackOperation int
 
-var pushOp stackOperation = 1
-var popOp stackOperation = 2
-var emptyOp stackOperation = 3
-var peekOp stackOperation = 4
+const (
+	pushOp stackOperation = iota + 1
+	popOp
+	emptyOp
+	peekOp
+)
 
-type result struct {
-	val interface{}
-	err error
+type result[T any] struct {
+	val   T
+	empty bool
+	err   error
 }
 
 type request[T any] struct {
 	op       stackOperation
 	val      T
-	response chan result
+	response chan result[T]
 }
 
+// ThreadSafeChannelStack serializes every operation through a single goroutine
+// that owns the underlying stack. Call Close to stop that goroutine.
 type ThreadSafeChannelStack[T any] struct {
-	Stack[T]
+	stack     Stack[T]
 	requestCh chan request[T]
 }
 
-var defaultThreadSafeStackSize = 0
-
 func NewThreadSafeStack[T any](s Stack[T]) *ThreadSafeChannelStack[T] {
 	ts := &ThreadSafeChannelStack[T]{
-		Stack:     s,
+		stack:     s,
 		requestCh: make(chan request[T]),
 	}
 	go ts.serve()
@@ -38,62 +41,51 @@ func (s *ThreadSafeChannelStack[T]) serve() {
 	for req := range s.requestCh {
 		switch req.op {
 		case pushOp:
-			s.Stack.Push(req.val)
+			s.stack.Push(req.val)
 		case peekOp:
-			topEle, err := s.Stack.Peek()
-			req.response <- result{
-				val: topEle,
-				err: err,
-			}
+			top, err := s.stack.Peek()
+			req.response <- result[T]{val: top, err: err}
 		case emptyOp:
-			empty := s.Stack.Empty()
-			req.response <- result{
-				val: empty,
-				err: nil,
-			}
+			req.response <- result[T]{empty: s.stack.Empty()}
 		case popOp:
-			topEle, err := s.Stack.Pop()
-			req.response <- result{
-				val: topEle,
-				err: err,
-			}
+			top, err := s.stack.Pop()
+			req.response <- result[T]{val: top, err: err}
 		default:
 			panic("unknown operation")
 		}
 	}
 }
 
-func (s *ThreadSafeChannelStack[T]) sendRequest(op stackOperation, val T) (response chan result) {
-	response = make(chan result)
-	s.requestCh <- request[T]{
-		op:       op,
-		val:      val,
-		response: response,
-	}
-	return response
+func (s *ThreadSafeChannelStack[T]) do(op stackOperation, val T) result[T] {
+	response := make(chan result[T])
+	s.requestCh <- request[T]{op: op, val: val, response: response}
+	return <-response
 }
 
+// Push returns once the serving goroutine has received the value, so a later
+// Pop from any goroutine observes it.
 func (s *ThreadSafeChannelStack[T]) Push(val T) {
-	_ = s.sendRequest(pushOp, val)
+	s.requestCh <- request[T]{op: pushOp, val: val}
 }
 
 func (s *ThreadSafeChannelStack[T]) Peek() (T, error) {
-	var zeroVal T
-	response := s.sendRequest(peekOp, zeroVal)
-	res := <-response
-	return res.val.(T), res.err
+	var zero T
+	res := s.do(peekOp, zero)
+	return res.val, res.err
 }
 
 func (s *ThreadSafeChannelStack[T]) Pop() (T, error) {
-	var zeroVal T
-	response := s.sendRequest(popOp, zeroVal)
-	res := <-response
-	return res.val.(T), res.err
+	var zero T
+	res := s.do(popOp, zero)
+	return res.val, res.err
 }
 
 func (s *ThreadSafeChannelStack[T]) Empty() bool {
-	var zeroVal T
-	response := s.sendRequest(emptyOp, zeroVal)
-	res := <-response
-	return res.val.(bool)
+	var zero T
+	return s.do(emptyOp, zero).empty
+}
+
+// Close stops the serving goroutine. The stack must not be used afterwards.
+func (s *ThreadSafeChannelStack[T]) Close() {
+	close(s.requestCh)
 }

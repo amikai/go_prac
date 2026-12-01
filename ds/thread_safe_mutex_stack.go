@@ -44,20 +44,18 @@ func (s *ThreadSafeMutexStack[T]) Peek() (T, error) {
 
 func (s *ThreadSafeMutexStack[T]) Pop() (T, error) {
 	var ret T
-	s.rwmu.RLock()
-	if s.top == -1 {
-		s.rwmu.RUnlock()
-		return ret, ErrStackEmpty
-	}
-	s.rwmu.RUnlock()
-
+	// Check and pop under one write lock. Releasing a read lock between the
+	// empty check and the pop lets another goroutine take the last element.
 	s.rwmu.Lock()
 	defer s.rwmu.Unlock()
+	if s.top == -1 {
+		return ret, ErrStackEmpty
+	}
 
 	ret = s.stack[s.top]
 	s.top--
 	if (s.top+1)*2 < len(s.stack) {
-		s.stack = slices.Delete(s.stack, s.top+1, len(s.stack)-1)
+		s.stack = slices.Delete(s.stack, s.top+1, len(s.stack))
 	}
 	return ret, nil
 }

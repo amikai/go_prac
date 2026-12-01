@@ -8,14 +8,19 @@ import (
 
 type MiddlewareFunc func(http.Handler) http.Handler
 
-type statusRecoder struct {
+type statusRecorder struct {
 	http.ResponseWriter
 	Status int
 }
 
-func (r *statusRecoder) WriteHeader(status int) {
+func (r *statusRecorder) WriteHeader(status int) {
 	r.Status = status
 	r.ResponseWriter.WriteHeader(status)
+}
+
+// Unwrap lets http.ResponseController reach the underlying writer.
+func (r *statusRecorder) Unwrap() http.ResponseWriter {
+	return r.ResponseWriter
 }
 
 func RequestLogMiddleware(logger *slog.Logger) MiddlewareFunc {
@@ -25,12 +30,12 @@ func RequestLogMiddleware(logger *slog.Logger) MiddlewareFunc {
 			start := time.Now()
 			path := r.URL.Path
 			query := r.URL.RawQuery
-			recoder := &statusRecoder{ResponseWriter: w}
-			next.ServeHTTP(recoder, r)
+			// A handler that never calls WriteHeader responds with 200.
+			recorder := &statusRecorder{ResponseWriter: w, Status: http.StatusOK}
+			next.ServeHTTP(recorder, r)
 
-			end := time.Now()
-			latency := end.Sub(start)
-			logger.Info(path, slog.Int("status", recoder.Status), slog.String("method", r.Method), slog.String("path", path), slog.String("query", query),
+			latency := time.Since(start)
+			logger.Info(path, slog.Int("status", recorder.Status), slog.String("method", r.Method), slog.String("path", path), slog.String("query", query),
 				slog.String("ip", r.RemoteAddr), slog.String("user-agent", r.UserAgent()), slog.Duration("latency", latency))
 		})
 	}

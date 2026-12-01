@@ -13,7 +13,7 @@ import (
 
 func testConcGet[T any](t *testing.T, c *cache.Cache, key string, wantVal T) {
 	wg := sync.WaitGroup{}
-	for i := 0; i < 32; i++ {
+	for range 32 {
 		wg.Add(1)
 		func() {
 			got, ok := c.Get(key)

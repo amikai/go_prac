@@ -33,7 +33,7 @@ func TestLimiterWait(t *testing.T) {
 
 	ctx := t.Context()
 	startTime := time.Now()
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		err := limiter.Wait(ctx)
 		assert.NoError(t, err)
 	}

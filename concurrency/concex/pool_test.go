@@ -14,7 +14,6 @@ func TestPool(t *testing.T) {
 	var p *pool.Pool = pool.New().WithMaxGoroutines(runtime.NumCPU())
 
 	for _, url := range SearchURLs {
-		url := url
 		// Be careful!!! if goroutines in pool are busy, p.Go will be blocked
 		p.Go(func() {
 			_, _ = fakeSearch(url)

@@ -1,36 +1,26 @@
-package goroutineex
+package concurrency
 
 import (
 	"sync"
 )
 
 type Limiter struct {
-	maxConcurrency int
-	limiter        chan struct{}
-	queue          chan func()
-	wg             *sync.WaitGroup
+	limiter chan struct{}
+	wg      sync.WaitGroup
 }
 
 func NewLimiter(maxConcurrency int) *Limiter {
-	l := &Limiter{
-		maxConcurrency: maxConcurrency,
-		limiter:        make(chan struct{}, maxConcurrency),
-		wg:             &sync.WaitGroup{},
+	return &Limiter{
+		limiter: make(chan struct{}, maxConcurrency),
 	}
-
-	return l
 }
 
 func (l *Limiter) Go(job func()) {
 	l.limiter <- struct{}{}
-	l.wg.Add(1)
-	go func() {
-		defer func() {
-			<-l.limiter
-			l.wg.Done()
-		}()
+	l.wg.Go(func() {
+		defer func() { <-l.limiter }()
 		job()
-	}()
+	})
 }
 
 func (l *Limiter) Wait() {

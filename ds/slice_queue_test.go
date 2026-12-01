@@ -12,14 +12,14 @@ func TestSiceQueue(t *testing.T) {
 	_, err := q.Dequeue()
 	assert.ErrorIs(t, err, ErrQueueEmpty)
 
-	for i := 0; i < 1024; i++ {
+	for i := range 1024 {
 		q.Enqueue(i)
 		top, err := q.Peek()
 		assert.Equal(t, 0, top)
 		assert.NoError(t, err)
 	}
 
-	for i := 0; i < 1024; i++ {
+	for i := range 1024 {
 		top, err := q.Dequeue()
 		assert.Equal(t, i, top)
 		assert.NoError(t, err)

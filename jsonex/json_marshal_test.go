@@ -17,7 +17,7 @@ type BasicTypeOmitEmpty[T any] struct {
 	Array     []T          `json:"array,omitempty"`
 	Map       map[string]T `json:"map,omitempty"`
 	Pointer   *T           `json:"pointer,omitempty"`
-	Interface interface{}  `json:"interface,omitempty"`
+	Interface any          `json:"interface,omitempty"`
 }
 
 type BasicType[T any] struct {
@@ -28,7 +28,7 @@ type BasicType[T any] struct {
 	Array     []T          `json:"array"`
 	Map       map[string]T `json:"map"`
 	Pointer   *T           `json:"pointer"`
-	Interface interface{}  `json:"interface"`
+	Interface any          `json:"interface"`
 }
 
 func TestMarshalZeroValue(t *testing.T) {

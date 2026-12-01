@@ -20,13 +20,11 @@ func TestSplit2(t *testing.T) {
 
 	wg := sync.WaitGroup{}
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		retTrue, err := rill.ToSlice(rchTrue)
 		require.NoError(t, err)
 		assert.ElementsMatch(t, []int{1, 3}, retTrue)
-	}()
+	})
 
 	retFalse, err := rill.ToSlice(rchFalse)
 	require.NoError(t, err)
@@ -46,13 +44,11 @@ func TestOrderSplit2(t *testing.T) {
 
 	wg := sync.WaitGroup{}
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		retTrue, err := rill.ToSlice(rchTrue)
 		require.NoError(t, err)
 		assert.Equal(t, []int{1, 3}, retTrue)
-	}()
+	})
 
 	retFalse, err := rill.ToSlice(rchFalse)
 	require.NoError(t, err)

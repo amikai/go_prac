@@ -9,7 +9,7 @@ import (
 )
 
 func TestTimeElapse(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		start := time.Now()
 		time.Sleep(time.Nanosecond)
 		assert.Equal(t, time.Nanosecond, time.Since(start))

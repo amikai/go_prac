@@ -15,26 +15,22 @@ func TestThreadSafeChannelStack(t *testing.T) {
 	assert.ErrorIs(t, err, ErrStackEmpty)
 
 	wg := sync.WaitGroup{}
-	for i := 0; i < 1024; i++ {
+	for i := range 1024 {
 		i := i
-		wg.Add(1)
-		go func() {
+		wg.Go(func() {
 			s.Push(i)
-			wg.Done()
-		}()
+		})
 	}
 	wg.Wait()
 
 	collected := make([]int, 1024)
 	for i := 1023; i >= 0; i-- {
 		i := i
-		wg.Add(1)
-		go func() {
+		wg.Go(func() {
 			ele, err := s.Pop()
 			collected[i] = ele
 			assert.NoError(t, err)
-			wg.Done()
-		}()
+		})
 	}
 	wg.Wait()
 
@@ -43,7 +39,7 @@ func TestThreadSafeChannelStack(t *testing.T) {
 	assert.True(t, s.Empty())
 
 	exp := make([]int, 1024)
-	for i := 0; i < 1024; i++ {
+	for i := range 1024 {
 		exp[i] = i
 	}
 	assert.ElementsMatch(t, exp, collected)

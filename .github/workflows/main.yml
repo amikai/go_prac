@@ -6,11 +6,7 @@ on:
   pull_request:
 jobs:
   build:
-    strategy:
-      matrix:
-        gover: ['1.24.x']
-        platform: [ubuntu-latest]
-    runs-on: ${{ matrix.platform }}
+    runs-on: ubuntu-latest
     steps:
     - name: Check out code
       uses: actions/checkout@v4
@@ -18,8 +14,8 @@ jobs:
     - name: Install golang
       uses: actions/setup-go@v5
       with:
-          go-version: ${{ matrix.gover }}
+          go-version-file: go.mod
 
     - name: Test and lint
       run: |
-          GOEXPERIMENT=synctest go tool gotestsum --format testname -- -v -race -vet=all ./...
+          go tool gotestsum --format testname -- -v -race -vet=all ./...

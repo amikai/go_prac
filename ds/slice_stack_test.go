@@ -12,7 +12,7 @@ func TestSiceStack(t *testing.T) {
 	_, err := s.Pop()
 	assert.ErrorIs(t, err, ErrStackEmpty)
 
-	for i := 0; i < 1024; i++ {
+	for i := range 1024 {
 		s.Push(i)
 		top, err := s.Peek()
 		assert.Equal(t, i, top)

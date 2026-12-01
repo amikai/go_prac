@@ -2,7 +2,7 @@ package switchex
 
 import "time"
 
-func typeSwtich(data interface{}) string {
+func typeSwtich(data any) string {
 	switch data.(type) {
 	case bool:
 		return "bool"

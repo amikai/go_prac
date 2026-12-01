@@ -6,7 +6,7 @@ import (
 
 func TestTypeSelectSwitch(t *testing.T) {
 	type testcase struct {
-		input interface{}
+		input any
 		exp   string
 	}
 

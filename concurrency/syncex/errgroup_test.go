@@ -67,7 +67,7 @@ func ConcSearch(ctx context.Context, urls []string, concLimit int) ([]string, er
 }
 
 func TestConcSearchLongRunWebsite(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		urls := []string{
 			"https://www.example1.com?delay=1s",
 			"https://www.example2.com?delay=1s",
@@ -106,7 +106,7 @@ func TestConcSearchLongRunWebsite(t *testing.T) {
 }
 
 func TestConcSearch(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		urls := []string{
 			"https://www.example1.com?delay=1s",
 			"https://www.example2.com?delay=1s",
@@ -139,7 +139,7 @@ func TestConcSearch(t *testing.T) {
 }
 
 func TestConcAddOnePerSec(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		n := 100000
 		concLimit := 8
 

@@ -1,4 +1,4 @@
-package goroutineex
+package concurrency
 
 import (
 	"context"
@@ -20,8 +20,10 @@ type GracefulConfig struct {
 
 func GracefulRun(runFunc func(context.Context) error, config *GracefulConfig) error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
 
-	done := make(chan error)
+	// Buffered so runFunc's goroutine can still exit after a shutdown timeout.
+	done := make(chan error, 1)
 	go func() {
 		done <- runFunc(ctx)
 	}()
@@ -30,6 +32,7 @@ func GracefulRun(runFunc func(context.Context) error, config *GracefulConfig) er
 	case err := <-done:
 		return err
 	case <-ctx.Done():
+		// Restore default signal handling so a second signal kills the process.
 		stop()
 		if config == nil {
 			return <-done

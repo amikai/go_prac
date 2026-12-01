@@ -11,7 +11,7 @@ import (
 )
 
 func TestDoWorkSuccess(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		workDuration := 1 * time.Second
 
 		start := time.Now()
@@ -25,7 +25,7 @@ func TestDoWorkSuccess(t *testing.T) {
 }
 
 func TestDoWorkDeadline(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		workDuration := 3 * time.Second
 
 		start := time.Now()
@@ -39,7 +39,7 @@ func TestDoWorkDeadline(t *testing.T) {
 }
 
 func TestDoWorkCancel(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		workDuration := 3 * time.Second
 
 		start := time.Now()
@@ -74,7 +74,7 @@ func TestDeadlineCancelCause(t *testing.T) {
 	})
 
 	t.Run("cancel_before_timeout", func(t *testing.T) {
-		synctest.Run(func() {
+		synctest.Test(t, func(t *testing.T) {
 			causeErr := errors.New("timeout cause")
 			ctx, cancel := context.WithTimeoutCause(context.Background(), 1*time.Second, causeErr)
 			cancel()
@@ -92,7 +92,7 @@ func TestDeadlineCancelCause(t *testing.T) {
 	})
 
 	t.Run("child_context_timeout_before_parent", func(t *testing.T) {
-		synctest.Run(func() {
+		synctest.Test(t, func(t *testing.T) {
 			parentCauseErr := errors.New("parent timeout cause")
 			parentCtx, cancel := context.WithTimeoutCause(context.Background(), 1*time.Second, parentCauseErr)
 			defer cancel()
@@ -110,7 +110,7 @@ func TestDeadlineCancelCause(t *testing.T) {
 	})
 
 	t.Run("both_parent_and_child_timeout", func(t *testing.T) {
-		synctest.Run(func() {
+		synctest.Test(t, func(t *testing.T) {
 			parentCauseErr := errors.New("parent timeout cause")
 			parentCtx, cancel := context.WithTimeoutCause(context.Background(), 1*time.Second, parentCauseErr)
 			defer cancel()

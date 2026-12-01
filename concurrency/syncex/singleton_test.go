@@ -10,12 +10,10 @@ import (
 func TestSingleton(t *testing.T) {
 	var wg sync.WaitGroup
 	for range 1024 {
-		wg.Add(1)
-		go func() {
+		wg.Go(func() {
 			instance := GetInstance()
 			assert.Equal(t, 1, instance.Count)
-			wg.Done()
-		}()
+		})
 	}
 	wg.Wait()
 }

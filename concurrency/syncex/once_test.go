@@ -12,11 +12,9 @@ func TestOnce(t *testing.T) {
 	var once sync.Once
 	wg := sync.WaitGroup{}
 	for range 1024 {
-		wg.Add(1)
-		go func() {
+		wg.Go(func() {
 			once.Do(func() { a++ })
-			wg.Done()
-		}()
+		})
 	}
 	wg.Wait()
 	assert.Equal(t, 1, a)
@@ -30,11 +28,9 @@ func TestOnceFunc(t *testing.T) {
 
 	wg := sync.WaitGroup{}
 	for range 1024 {
-		wg.Add(1)
-		go func() {
+		wg.Go(func() {
 			onceF()
-			wg.Done()
-		}()
+		})
 	}
 	wg.Wait()
 	assert.Equal(t, 1, a)
@@ -49,11 +45,9 @@ func TestOnceValue(t *testing.T) {
 
 	wg := sync.WaitGroup{}
 	for range 1024 {
-		wg.Add(1)
-		go func() {
+		wg.Go(func() {
 			assert.Equal(t, 1, onceF())
-			wg.Done()
-		}()
+		})
 	}
 	wg.Wait()
 	assert.Equal(t, 1, a)
