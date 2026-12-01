@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"os"
 	"syscall"
 	"testing"
 	"time"
@@ -14,14 +13,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestGracefulRunReturnEarly(t *testing.T) {
-	time.AfterFunc(100*time.Millisecond, func() {
-		p, err := os.FindProcess(os.Getpid())
-		require.NoError(t, err)
-		err = p.Signal(syscall.SIGINT)
-		assert.NoError(t, err)
-	})
+// interrupt sends SIGINT to the test process. Call it only inside runFunc:
+// GracefulRun registers its signal handler before calling runFunc, and once
+// GracefulRun returns the handler is gone and SIGINT would kill the test.
+func interrupt(t *testing.T) {
+	t.Helper()
+	require.NoError(t, syscall.Kill(syscall.Getpid(), syscall.SIGINT))
+}
 
+func TestGracefulRunReturnEarly(t *testing.T) {
 	errCause := errors.New("cause")
 	err := GracefulRun(func(ctx context.Context) error {
 		return errCause
@@ -30,14 +30,8 @@ func TestGracefulRunReturnEarly(t *testing.T) {
 }
 
 func TestGracefulSignal(t *testing.T) {
-	time.AfterFunc(100*time.Millisecond, func() {
-		p, err := os.FindProcess(os.Getpid())
-		require.NoError(t, err)
-		err = p.Signal(syscall.SIGINT)
-		assert.NoError(t, err)
-	})
-
 	err := GracefulRun(func(ctx context.Context) error {
+		interrupt(t)
 		<-ctx.Done()
 		return nil
 	}, nil)
@@ -45,14 +39,8 @@ func TestGracefulSignal(t *testing.T) {
 }
 
 func TestGracefullyShutdownTimeout(t *testing.T) {
-	time.AfterFunc(100*time.Millisecond, func() {
-		p, err := os.FindProcess(os.Getpid())
-		require.NoError(t, err)
-		err = p.Signal(syscall.SIGINT)
-		assert.NoError(t, err)
-	})
-
 	err := GracefulRun(func(ctx context.Context) error {
+		interrupt(t)
 		<-ctx.Done()
 		return nil
 	}, &GracefulConfig{Timeout: 200 * time.Millisecond})
@@ -60,14 +48,8 @@ func TestGracefullyShutdownTimeout(t *testing.T) {
 }
 
 func TestGracefullyShutdownToolLong(t *testing.T) {
-	time.AfterFunc(100*time.Millisecond, func() {
-		p, err := os.FindProcess(os.Getpid())
-		require.NoError(t, err)
-		err = p.Signal(syscall.SIGINT)
-		assert.NoError(t, err)
-	})
-
 	err := GracefulRun(func(ctx context.Context) error {
+		interrupt(t)
 		<-ctx.Done()
 		time.Sleep(300 * time.Millisecond)
 		return nil
@@ -76,13 +58,6 @@ func TestGracefullyShutdownToolLong(t *testing.T) {
 }
 
 func TestHttpGracefullyShutdown(t *testing.T) {
-	time.AfterFunc(100*time.Millisecond, func() {
-		p, err := os.FindProcess(os.Getpid())
-		require.NoError(t, err)
-		err = p.Signal(syscall.SIGINT)
-		assert.NoError(t, err)
-	})
-
 	err := GracefulRun(func(ctx context.Context) error {
 		srv := http.Server{
 			Addr: ":0",
@@ -93,6 +68,7 @@ func TestHttpGracefullyShutdown(t *testing.T) {
 				log.Fatal(err)
 			}
 		}()
+		interrupt(t)
 		<-ctx.Done()
 		return srv.Shutdown(context.Background())
 	}, nil)
