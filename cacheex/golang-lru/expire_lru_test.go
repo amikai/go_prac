@@ -20,7 +20,7 @@ func TestExpirableLru(t *testing.T) {
 }
 
 func TestExpirableLruExpire(t *testing.T) {
-	c := expirable.NewLRU[string, string](16, nil, time.Microsecond*10)
+	c := expirable.NewLRU[string, string](16, nil, 50*time.Millisecond)
 
 	evicited := c.Add("key", "value")
 	assert.False(t, evicited)
@@ -30,7 +30,7 @@ func TestExpirableLruExpire(t *testing.T) {
 	assert.True(t, ok)
 	assert.Equal(t, "value", got)
 
-	time.Sleep(time.Microsecond * 15)
+	time.Sleep(100 * time.Millisecond)
 
 	// after expiration
 	_, ok = c.Get("key")
