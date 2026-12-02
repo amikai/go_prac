@@ -1,0 +1,17 @@
+- model: User
+  rows:
+    - _id: amy
+      name: amy
+      email: amy@example.com
+    - _id: bob
+      name: bob
+
+- model: Post
+  rows:
+    - user_id: '{{ $.User.amy.ID }}'
+      title: hello from amy
+    - user_id: '{{ $.User.amy.ID }}'
+      title: second post
+    - _id: bobs
+      user_id: '{{ $.User.bob.ID }}'
+      title: hello from bob

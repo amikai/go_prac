@@ -23,7 +23,7 @@ func buildSlice[T any](gen func(int) T) []T {
 }
 
 func buildChannels[T any]() []chan T {
-	ret := make([]chan T, rand.N(MaxChannelNum))
+	ret := make([]chan T, 1+rand.N(MaxChannelNum))
 	for i := range ret {
 		ret[i] = make(chan T)
 	}

@@ -22,8 +22,7 @@ Requires Go 1.27 or later.
 | `concurrency/rillex` | `destel/rill` channel pipelines |
 | `concurrency/runex` | `oklog/run` actor groups |
 | `concurrency/syncex` | `sync`, `errgroup`, `singleflight` |
-| `dbex/bunex` | bun ORM on pure Go SQLite (`modernc.org/sqlite`): CRUD, relations, upsert, transactions |
-| `dbex/sqlcex` | sqlc + pgx tested against a real PostgreSQL from embedded-postgres (no Docker) |
+| `dbex/bunex` | bun ORM on pure Go SQLite (`modernc.org/sqlite`): CRUD, relations (has-one/many, m2m, nested), hooks, soft delete, CTE/subquery/window, bulk update, JSON columns, migrations, fixtures |
 | `ds` | stack and queue implementations, including thread-safe versions |
 | `embed_fileex` | `embed` |
 | `env-flag-conf` | flag and config parsing: `flag`, `ff` |
@@ -36,6 +35,7 @@ Requires Go 1.27 or later.
 | `io` | `io` pipelines |
 | `iterex` | range-over-func iterators |
 | `jsonex` | `encoding/json` |
+| `jsonex/jsonv2ex` | `encoding/json/v2` and `jsontext`: v1 vs v2 behavior, `omitzero`/`embed`/`case:` tags, options, caller-side marshalers, token streaming |
 | `loggerex` | `slog` and zap |
 | `loop` | loop forms (C-style, while, infinite) with fuzz tests |
 | `monitor/prometheusex` | Prometheus metrics |
